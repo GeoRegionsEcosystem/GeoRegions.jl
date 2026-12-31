@@ -27,7 +27,7 @@ hero:
 features:
   - title: 💥 Simple
     details: Geographic Regions are defined using Longitude/Latitude coordinates.
-    link: /basics/shape.
+    link: /basics/shape
   - title: 🌍 Predefined GeoRegions
     details: Many predefined Geographic Regions bundled from different datasets included!
     link: /basics/predefined/datasets

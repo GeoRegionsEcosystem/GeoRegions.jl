@@ -15,6 +15,9 @@ makedocs(;
     warnonly = true,
     format   = DocumenterVitepress.MarkdownVitepress(
         repo = "https://github.com/GeoRegionsEcosystem/GeoRegions.jl",
+        devbranch = "main",
+        devurl = "dev",
+        deploy_url = "https://georegionsecosystem.github.io/GeoRegions.jl",
     ),
     pages=[
         "Home"                 => "index.md",

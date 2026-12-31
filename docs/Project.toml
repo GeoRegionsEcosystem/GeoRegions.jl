@@ -6,4 +6,4 @@ GeoRegions = "b001f823-fa75-4bff-bf55-6610c8f3688a"
 Glob = "c27321d9-0574-5035-807b-f59d2c89b15c"
 
 [compat]
-DocumenterVitepress = "0.2"
+DocumenterVitepress = "0.3"
