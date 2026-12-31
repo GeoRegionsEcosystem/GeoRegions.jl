@@ -33,7 +33,7 @@ C = Point(-20,5)
 D = Point(-45,-7.5)
 ```
 
-Here, we note that A and B 
+Here, we note that A and B are the same location, with longitudes 360º apart.
 
 ```@example ison
 slon,slat = coordinates(geo)
@@ -61,7 +61,7 @@ on(C,geo), # Point C
 on(D,geo)  # Point D
 ```
 
-But what about Point B?  Point B is also very obviously on the bounds of the GeoRegion, it is simply that the longitude of Point B is shifted by 360º from A such that it is now in the (0,360) coordinates frame.  We see that this is of no concern to GeoRegions.jl, which can detect that it is within the bounds of the GeoRegion anyway.
+But what about Point B?  Point B is also very obviously on the bounds of the GeoRegion, it is simply that the longitude of Point B is shifted by 360º from A such that it is now in the (0,360) coordinates frame.  We see that this is of no concern to GeoRegions.jl, which can detect that it is on the boundary of the GeoRegion anyway.
 
 ```@example ison
 on(B,geo)

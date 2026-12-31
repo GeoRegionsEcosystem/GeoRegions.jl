@@ -42,11 +42,9 @@ function on(
     plon2 = round(plon-360,sigdigits=sigdigits)
     plon3 = round(plon+360,sigdigits=sigdigits)
 
-    isin = !iszero(sum([
-        touches(Point(plon1,plat),geo.geometry.polygon),
-        touches(Point(plon2,plat),geo.geometry.polygon),
-        touches(Point(plon3,plat),geo.geometry.polygon)
-    ]))
+    isin = (geo.S <= plat <= geo.N) && any((plon1,plon2,plon3)) do x
+        (geo.W <= x <= geo.E) && touches(Point(x,plat),geo.geometry.polygon)
+    end
 
     if !isin
         throw ? error("$(modulelog()) - The requested coordinates $(Point(plon,plat)) are not on the region perimeter.") : return false
@@ -101,16 +99,11 @@ function on(
 
     lon1,lat1 = coordinates(geo1,n=n)
     lon2,lat2 = coordinates(geo2,n=n)
-    
-    tlon1 = round.(lon1,sigdigits=sigdigits); tlat1 = round.(lat1,sigdigits=sigdigits)
-    tlon2 = round.(lon2,sigdigits=sigdigits); tlat2 = round.(lat2,sigdigits=sigdigits)
-    tgeo1 = GeoRegion(tlon1,tlat1)
-    tgeo2 = GeoRegion(tlon2,tlat2)
 
-    isin = sum(.!on.(Point.(lon1,lat1),[tgeo2],sigdigits=sigdigits)) + 
-           sum(.!on.(Point.(lon2,lat2),[tgeo1],sigdigits=sigdigits))
+    isin = all(p -> on(p,geo2,sigdigits=sigdigits), Point2.(lon1,lat1)) &&
+           all(p -> on(p,geo1,sigdigits=sigdigits), Point2.(lon2,lat2))
 
-    if iszero(isin)
+    if isin
 
         if verbose; @info "$(modulelog()) - The GeoRegion $(geo1.name) GeoRegion  \"$(geo1.ID)\" indeed shares the same shape as GeoRegion \"$(geo2.ID)\"." end
         return true

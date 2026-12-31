@@ -1,6 +1,6 @@
 # Is it in a GeoRegion?
 
-When dealing with geographic data, we often wish to check if a point or region is inside another region.  GeoRegions.jl allows you to perform this check easily with the function `isinGeoRegion`.
+When dealing with geographic data, we often wish to check if a point or region is inside another region.  GeoRegions.jl allows you to perform this check easily with the function `in()`.
 
 !!! note "Point2 Type"
     We use the `Point2` Type from the package [GeometryBasics.jl](https://github.com/JuliaGeometry/GeometryBasics.jl), which is reexported by GeoRegions.jl, as an easy way to denote points.  This also allows us to use the package [GeometryOps.jl](https://github.com/JuliaGeo/GeometryOps.jl) to determine if a point is within a GeoRegion.
@@ -22,7 +22,7 @@ nothing
 As an example, let us test if a point is in GeoRegion `AR6_EAO`, defined in the blue bounding box below.  We define the below points:
 * Point *A* at coordinates (-20,5)
 * Point *B* at coordinates (340,5)
-* Point *C* at coordinates (30,15)
+* Point *C* at coordinates (-45,-7.5)
 
 ```@example isin
 A = Point(-20,5)
@@ -57,7 +57,7 @@ in(A,geo), # Point A
 in(C,geo)  # Point C
 ```
 
-But what about Point B?  Point B is also very obvious within the bounds of the GeoRegion, it is simply that the longitude of Point A is shifted by 360º such that it is now in the (0,360) coordinates frame.  We see that this is of no concern to GeoRegions.jl, which can detect that it is within the bounds of the GeoRegion anyway.
+But what about Point B?  Point B is also very obvious within the bounds of the GeoRegion, it is simply that its longitude is that of Point A shifted by 360º such that it is now in the (0,360) coordinates frame.  We see that this is of no concern to GeoRegions.jl, which can detect that it is within the bounds of the GeoRegion anyway.
 
 ```@example isin
 in(B,geo)

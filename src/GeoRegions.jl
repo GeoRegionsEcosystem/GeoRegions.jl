@@ -10,7 +10,7 @@ using Logging
 using PrettyTables
 
 import Base: show, rm, in, ==, !==, isequal
-import GeometryOps: within, touches, centroid
+import GeometryOps: touches, coveredby, centroid
 
 ## Exporting the following functions:
 export

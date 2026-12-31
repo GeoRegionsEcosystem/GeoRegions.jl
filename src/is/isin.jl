@@ -41,14 +41,9 @@ function Base.in(
     plon2 = round(plon-360,sigdigits=sigdigits)
     plon3 = round(plon+360,sigdigits=sigdigits)
 
-    isin = !iszero(sum([
-        within(Point(plon1,plat),geo.geometry.polygon),
-        within(Point(plon2,plat),geo.geometry.polygon),
-        within(Point(plon3,plat),geo.geometry.polygon),
-        touches(Point(plon1,plat),geo.geometry.polygon),
-        touches(Point(plon2,plat),geo.geometry.polygon),
-        touches(Point(plon3,plat),geo.geometry.polygon)
-    ]))
+    isin = (geo.S <= plat <= geo.N) && any((plon1,plon2,plon3)) do x
+        (geo.W <= x <= geo.E) && coveredby(Point(x,plat),geo.geometry.polygon)
+    end
 
     if !isin
         throw ? error("$(modulelog()) - The requested coordinates $(Point(plon,plat)) are not within the specified region boundaries.") : return false
@@ -101,15 +96,9 @@ function Base.in(
     verbose ? (@info "$(modulelog()) - Performing a check to determine if the $(cgeo.name) GeoRegion ($(cgeo.ID)) is inside the $(geo.name) GeoRegion ($(geo.ID))") : nothing
 
     lon,lat = coordinates(cgeo,n=n)
+    isin = all(p -> in(p,geo,sigdigits=sigdigits), Point2.(lon,lat))
 
-    tlon,tlat = coordinates(geo,n=n)
-    tlon = round.(tlon,sigdigits=sigdigits)
-    tlat = round.(tlat,sigdigits=sigdigits)
-    tgeo = GeoRegion(tlon,tlat)
-
-    isin = sum(.!in.(Point.(lon,lat),[tgeo],sigdigits=sigdigits))
-
-    if iszero(isin)
+    if isin
 
         if verbose; @info "$(modulelog()) - The GeoRegion \"$(cgeo.ID)\" ($(cgeo.name)) is indeed a subset of the GeoRegion \"$(geo.ID)\" ($(geo.name))" end
         flush(stderr)
