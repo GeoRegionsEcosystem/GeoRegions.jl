@@ -1,6 +1,6 @@
 name = "GeoRegions"
 uuid = "b001f823-fa75-4bff-bf55-6610c8f3688a"
-version = "8.0.8"
+version = "8.0.9"
 authors = ["natgeo-wong <natgeo.wong@outlook.com>"]
 
 [deps]
@@ -22,7 +22,7 @@ Glob = "1"
 JSON = "1"
 Logging = "1"
 PrettyTables = "3"
-julia = "^1.9"
+julia = "^1.10"
 
 [extras]
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
