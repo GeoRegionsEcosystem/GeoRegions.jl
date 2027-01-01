@@ -31,23 +31,15 @@ function isgeoshape(
 )
 
     gpath = geopath(path)
-    IDvec,_ = listall(gpath,verbose); ngeo = length(IDvec)
-    tf = zeros(Bool,ngeo)
-
-    for igeo in 1 : ngeo
-        tgeo = GeoRegion(IDvec[igeo],path=gpath,verbose=verbose)
-        tf[igeo] = on(geo,tgeo,verbose=verbose)
-    end
-
-    if !iszero(sum(tf))
-        if returnID
-            return IDvec[tf][1]
-        else
-            return true
+    IDvec,gpaths = listall(gpath,verbose)
+    for igeo in eachindex(IDvec)
+        tgeo = readgeoregion(joinpath(gpaths[igeo],"$(IDvec[igeo]).json"),verbose=verbose)
+        if on(geo,tgeo,verbose=verbose)
+            return returnID ? IDvec[igeo] : true
         end
-    else
-        return false
     end
+
+    return false
 
 end
 
@@ -88,24 +80,15 @@ function isgeoshape(
 
     gpath = geopath(path)
 
-    IDvec,_ = listall(gpath,verbose); ngeo = length(IDvec)
-    tf = zeros(Bool,ngeo)
-
     geo = GeoRegion(lon,lat)
-
-    for igeo in 1 : ngeo
-        tgeo = GeoRegion(IDvec[igeo],path=gpath,verbose=verbose)
-        tf[igeo] = on(geo,tgeo,verbose=verbose)
-    end
-
-    if !iszero(sum(tf))
-        if returnID
-            return IDvec[tf][1]
-        else
-            return true
+    IDvec,gpaths = listall(gpath,verbose)
+    for igeo in eachindex(IDvec)
+        tgeo = readgeoregion(joinpath(gpaths[igeo],"$(IDvec[igeo]).json"),verbose=verbose)
+        if on(geo,tgeo,verbose=verbose)
+            return returnID ? IDvec[igeo] : true
         end
-    else
-        return false
     end
+
+    return false
 
 end

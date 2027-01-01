@@ -35,8 +35,22 @@ function GeoRegion(
     ind = findall(ID.==IDs)[1]
     fID = joinpath(gpaths[ind],"$ID.json")
 
-    verbose ? (@info "$(modulelog()) - Retrieving information for the GeoRegion defined by the ID \"$ID\".") : nothing
-    flush(stderr)
+    return readgeoregion(fID,verbose=verbose,ST=ST,FT=FT)
+
+end
+
+# Load a GeoRegion from a JSON file whose location is already known
+function readgeoregion(
+    fID :: AbstractString;
+    verbose :: Bool = false,
+    ST = String,
+    FT = Float64
+)
+
+    if verbose
+        @info "$(modulelog()) - Retrieving information for the GeoRegion defined by the file \"$fID\"."
+        flush(stderr)
+    end
 
     geo = JSON.parse(read(fID,String))
     lon = FT.(geo.geometry.longitude)
@@ -109,8 +123,6 @@ function GeoRegion(
     FT = Float64
 )
 
-    !verbose ? disable_logging(Logging.Warn) : nothing
-
     length(lon) !== length(lat) ? error("$(modulelog()) - The longitude and latitude vectors must be of the same length.") : nothing
 
     if (lon[1] != lon[end]) || (lat[1] != lat[end])
@@ -133,8 +145,8 @@ function GeoRegion(
 
         isID(ID,path=gpath,throw=false) ? error("$(modulelog()) - The GeoRegion $(ID) has already been defined.  Please use another identifier.") : nothing
 
-        if checkshape && isgeoshape(lon,lat,path=gpath)
-            oID = isgeoshape(lon,lat,path=gpath,returnID=true)
+        oID = checkshape ? isgeoshape(lon,lat,path=gpath,returnID=true) : false
+        if oID !== false
             error("$(modulelog()) - The GeoRegion $(oID) in $path has the same shape, use it instead.")
         end
 
@@ -146,7 +158,7 @@ function GeoRegion(
             end
         end
 
-        @info "$(modulelog()) - Adding the GeoRegion $(ID) to the list."
+        verbose ? (@info "$(modulelog()) - Adding the GeoRegion $(ID) to the list.") : nothing
         !isdir(gpath) ? mkpath(gpath) : nothing
         open(joinpath(gpath,"$ID.json"), "w") do io
             JSON.json(io,JSONRegion{ST,FT}(
@@ -159,8 +171,6 @@ function GeoRegion(
         gpath = geopath(homedir())
 
     end
-
-    !verbose ? disable_logging(Logging.Debug) : nothing
 
     return GeoRegion{ST,FT}(
         ID, pID, name, joinpath(gpath,"$ID.json"), N, S, E, W, rotation,

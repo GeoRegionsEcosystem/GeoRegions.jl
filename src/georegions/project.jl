@@ -68,7 +68,7 @@ function loadGeoRegions(;
     ngeo = length(IDs)
     geovec = Vector{GeoRegion}(undef,ngeo)
     for iID in 1 : ngeo
-        geovec[iID] = GeoRegion(IDs[iID],path=gpaths[iID])
+        geovec[iID] = readgeoregion(joinpath(gpaths[iID],"$(IDs[iID]).json"))
     end
     
     return geovec

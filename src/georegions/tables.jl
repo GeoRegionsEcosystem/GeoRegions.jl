@@ -52,7 +52,7 @@ function tableGeoRegions(;
     fmat = Array{Any,2}(undef,ngeo,6)
 
     for igeo = 1 : ngeo
-        geo = GeoRegion(IDs[igeo],path=gpaths[igeo])
+        geo = readgeoregion(joinpath(gpaths[igeo],"$(IDs[igeo]).json"))
         fmat[igeo,1] = geo.ID
         # fmat[igeo,2] = typeof(geo)
         fmat[igeo,2] = geo.name
