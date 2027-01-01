@@ -49,13 +49,17 @@ function isIDinlist(
         if throw
             error("$(modulelog()) - $(ID) is not a valid GeoRegion identifier, use GeoRegion() to add this GeoRegion to the list.")
         else
-            verbose ? (@warn "$(modulelog()) - $(ID) is not a valid GeoRegion identifier, use GeoRegion() to add this GeoRegion to the list.") : nothing
-            flush(stderr)
+            if verbose
+                @warn "$(modulelog()) - $(ID) is not a valid GeoRegion identifier, use GeoRegion() to add this GeoRegion to the list."
+                flush(stderr)
+            end
             return false
         end
     else
-        verbose ? (@info "$(modulelog()) - The ID $ID is already in use.") : nothing
-        flush(stderr)
+        if verbose
+            @info "$(modulelog()) - The ID $ID is already in use."
+            flush(stderr)
+        end
         return true
     end
 

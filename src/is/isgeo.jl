@@ -35,8 +35,10 @@ function isgeo(
 
         tgeo = GeoRegion(geo.ID,path=gpath,verbose=verbose)
         if isequal(geo,tgeo,verbose=verbose)
-            verbose ? (@info "$(modulelog()) - A previously defined GeoRegion \"$(tgeo.ID)\" in $path shares the same properties as our custom GeoRegion \"$(geo.ID)\".") : nothing
-            flush(stderr)
+            if verbose
+                @info "$(modulelog()) - A previously defined GeoRegion \"$(tgeo.ID)\" in $path shares the same properties as our custom GeoRegion \"$(geo.ID)\"."
+                flush(stderr)
+            end
             return true
         else
             if throw

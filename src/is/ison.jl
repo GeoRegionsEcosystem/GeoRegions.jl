@@ -29,8 +29,10 @@ function on(
     sigdigits :: Int = 10
 )
 
-    throw ? (@info "$(modulelog()) - Performing a check to determine if the coordinates $(point) are within the specified region boundaries.") : nothing
-    flush(stderr)
+    if throw
+        @info "$(modulelog()) - Performing a check to determine if the coordinates $(point) are within the specified region boundaries."
+        flush(stderr)
+    end
 
     plon = point[1]
     plat = round(point[2],sigdigits=sigdigits)
@@ -49,8 +51,10 @@ function on(
     if !isin
         throw ? error("$(modulelog()) - The requested coordinates $(Point(plon,plat)) are not on the region perimeter.") : return false
     else
-        throw ? (@info "$(modulelog()) - The requested coordinates $(Point(plon,plat)) are on the region perimeter.") : nothing
-        flush(stderr)
+        if throw
+            @info "$(modulelog()) - The requested coordinates $(Point(plon,plat)) are on the region perimeter."
+            flush(stderr)
+        end
         return true
     end
 
@@ -94,8 +98,10 @@ function on(
     sigdigits :: Int = 10
 )
 
-    verbose ? (@info "$(modulelog()) - Performing a check to determine if the $(geo1.name) GeoRegion  \"$(geo1.ID)\" shares the same shape as GeoRegion  \"$(geo2.ID)\".") : nothing
-    flush(stderr)
+    if verbose
+        @info "$(modulelog()) - Performing a check to determine if the $(geo1.name) GeoRegion  \"$(geo1.ID)\" shares the same shape as GeoRegion  \"$(geo2.ID)\"."
+        flush(stderr)
+    end
 
     lon1,lat1 = coordinates(geo1,n=n)
     lon2,lat2 = coordinates(geo2,n=n)
@@ -113,8 +119,10 @@ function on(
         if throw
             error("$(modulelog()) - The GeoRegion $(geo1.name) GeoRegion \"$(geo1.ID)\" does not share the same shape as GeoRegion  \"$(geo2.ID)\"")
         else
-            verbose ? (@warn "$(modulelog()) - The GeoRegion $(geo1.name) GeoRegion \"$(geo1.ID)\" does not share the same shape as GeoRegion  \"$(geo2.ID)\"") : nothing
-            flush(stderr)
+            if verbose
+                @warn "$(modulelog()) - The GeoRegion $(geo1.name) GeoRegion \"$(geo1.ID)\" does not share the same shape as GeoRegion  \"$(geo2.ID)\""
+                flush(stderr)
+            end
             return false
         end
 

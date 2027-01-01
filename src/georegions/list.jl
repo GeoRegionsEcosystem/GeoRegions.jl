@@ -21,8 +21,10 @@ function fillinfo(IDs,gpaths,geopath,warn)
     IDvec = replace.(basename.(glob("*.json",geopath)),".json"=>"")
     nID   = length(IDvec)
 
-    isempty(IDvec) && warn ? (@warn "$(modulelog()) - No custom GeoRegions are available in $geopath, please check to ensure the path specified is correct.") : nothing
-    flush(stderr)
+    if isempty(IDvec) && warn
+        @warn "$(modulelog()) - No custom GeoRegions are available in $geopath, please check to ensure the path specified is correct."
+        flush(stderr)
+    end
 
     return vcat(IDs,IDvec),vcat(gpaths,fill(geopath,nID))
 

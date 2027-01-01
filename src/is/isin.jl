@@ -29,8 +29,10 @@ function Base.in(
     sigdigits :: Int = 10
 )
 
-    throw ? (@info "$(modulelog()) - Performing a check to determine if the coordinates $(point) are within the specified region boundaries.") : nothing
-    flush(stderr)
+    if throw
+        @info "$(modulelog()) - Performing a check to determine if the coordinates $(point) are within the specified region boundaries."
+        flush(stderr)
+    end
     
     plon = point[1]; plat = round(point[2],sigdigits=sigdigits)
 
@@ -48,8 +50,10 @@ function Base.in(
     if !isin
         throw ? error("$(modulelog()) - The requested coordinates $(Point(plon,plat)) are not within the specified region boundaries.") : return false
     else
-        throw ? (@info "$(modulelog()) - The requested coordinates $(Point(plon,plat)) are within the specified region boundaries.") : nothing
-        flush(stderr)
+        if throw
+            @info "$(modulelog()) - The requested coordinates $(Point(plon,plat)) are within the specified region boundaries."
+            flush(stderr)
+        end
         return true
     end
 
@@ -100,8 +104,10 @@ function Base.in(
 
     if isin
 
-        if verbose; @info "$(modulelog()) - The GeoRegion \"$(cgeo.ID)\" ($(cgeo.name)) is indeed a subset of the GeoRegion \"$(geo.ID)\" ($(geo.name))" end
-        flush(stderr)
+        if verbose
+            @info "$(modulelog()) - The GeoRegion \"$(cgeo.ID)\" ($(cgeo.name)) is indeed a subset of the GeoRegion \"$(geo.ID)\" ($(geo.name))"
+            flush(stderr)
+        end
         return true
         
     else
@@ -109,8 +115,10 @@ function Base.in(
         if throw
             error("$(modulelog()) - The GeoRegion \"$(cgeo.ID)\" ($(cgeo.name)) is not a subset of the GeoRegion \"$(geo.ID)\" ($(geo.name))")
         else
-            if verbose; @warn "$(modulelog()) - The GeoRegion \"$(cgeo.ID)\" ($(cgeo.name)) is not a subset of the GeoRegion \"$(geo.ID)\" ($(geo.name))" end
-            flush(stderr)
+            if verbose
+                @warn "$(modulelog()) - The GeoRegion \"$(cgeo.ID)\" ($(cgeo.name)) is not a subset of the GeoRegion \"$(geo.ID)\" ($(geo.name))"
+                flush(stderr)
+            end
             return false
         end
 
