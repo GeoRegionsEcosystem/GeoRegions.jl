@@ -106,8 +106,8 @@ function on(
     lon1,lat1 = coordinates(geo1,n=n)
     lon2,lat2 = coordinates(geo2,n=n)
 
-    isin = all(p -> on(p,geo2,sigdigits=sigdigits), Point2.(lon1,lat1)) &&
-           all(p -> on(p,geo1,sigdigits=sigdigits), Point2.(lon2,lat2))
+    isin = all(p -> nearboundary(p,geo2,sigdigits), Point2.(lon1,lat1)) &&
+           all(p -> nearboundary(p,geo1,sigdigits), Point2.(lon2,lat2))
 
     if isin
 
@@ -127,5 +127,28 @@ function on(
         end
 
     end
+
+end
+
+# Is `point` on the boundary of `geo`, allowing for floating-point error?  Points along
+# a slanted edge can rarely be represented exactly, so an exact test is not enough when
+# comparing GeoRegions.  With the default `sigdigits = 10` the tolerance is 1e-7º.
+function nearboundary(point,geo,sigdigits)
+
+    tol = exp10(3-sigdigits)
+    shape = geo.geometry.shape
+
+    for shift in (-360,0,360), j in 1:(length(shape)-1)
+
+        p = shape[j] + Point2(shift,0)
+        e = shape[j+1] - shape[j]
+        w = point - p
+        L2 = e[1]^2 + e[2]^2
+        t = L2 > 0 ? clamp((w[1]*e[1] + w[2]*e[2]) / L2, 0, 1) : zero(L2)
+        hypot(w[1] - t*e[1], w[2] - t*e[2]) <= tol && return true
+
+    end
+
+    return false
 
 end
