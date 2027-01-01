@@ -79,7 +79,7 @@ Arguments
 
 Keyword Arguments
 =================
-- `n` : The number of segments to split each of the `GeoRegion`s into. Default is 100.
+- `n` : No longer used, as the check does not sample points along the edges. Kept so that existing code still works.
 - `throw`  : If `true`, then if `cgeo` is not within `geo`, an error is thrown and the program stops running.
 - `verbose` : If `true`, print logs to screen.
 - `sigdigits` : Specifies number of significant digits (i.e., precision) of the point coordinates used for checking. Defaults to 10.
@@ -97,10 +97,26 @@ function Base.in(
     sigdigits :: Int = 10
 )
 
-    verbose ? (@info "$(modulelog()) - Performing a check to determine if the $(cgeo.name) GeoRegion ($(cgeo.ID)) is inside the $(geo.name) GeoRegion ($(geo.ID))") : nothing
+    if verbose
+        @info "$(modulelog()) - Performing a check to determine if the $(cgeo.name) GeoRegion ($(cgeo.ID)) is inside the $(geo.name) GeoRegion ($(geo.ID))"
+        flush(stderr)
+    end
 
-    lon,lat = coordinates(cgeo,n=n)
-    isin = all(p -> in(p,geo,sigdigits=sigdigits), Point2.(lon,lat))
+    # let GeometryOps check the polygons, trying the child in each longitude frame.
+    # This cannot see across the seam of a parent that spans all longitudes, so such
+    # parents go straight to the edge check below
+    isin = (geo.E - geo.W) < 360 && any((0,-360,360)) do shift
+        coveredby(shiftpolygon(cgeo,shift),geo.geometry.polygon)
+    end
+
+    # coveredby() also has no tolerance for floating-point error, so before answering
+    # "no" we check each edge, allowing for both
+    if !isin
+        cshape = cgeo.geometry.shape
+        isin = all(1:(length(cshape)-1)) do i
+            edgein(cshape[i],cshape[i+1],geo,sigdigits)
+        end
+    end
 
     if isin
 
@@ -125,3 +141,49 @@ function Base.in(
     end
 
 end
+
+# Is the straight edge from `a` to `b` entirely within `geo`?  An edge can only
+# move between inside and outside where it meets the boundary of `geo`, so we split
+# it at those places and test a single point in each piece.
+function edgein(a,b,geo,sigdigits)
+
+    shape = geo.geometry.shape
+    d  = b - a
+    L2 = d[1]^2 + d[2]^2
+    ts = [0.0,1.0] # breakpoints, as fractions of the distance from a to b
+
+    for shift in (-360,0,360), j in 1:(length(shape)-1)
+
+        p = shape[j] + Point2(shift,0)
+        e = shape[j+1] - shape[j]
+        w = p - a
+
+        den = d[1]*e[2] - d[2]*e[1]
+        if den != 0 # the two edges cross
+            t = (w[1]*e[2] - w[2]*e[1]) / den
+            u = (w[1]*d[2] - w[2]*d[1]) / den
+            (0 < t < 1 && 0 <= u <= 1) && push!(ts,t)
+        end
+
+        if L2 > 0 # a vertex of geo lies on our edge (this covers overlapping edges)
+            t = (w[1]*d[1] + w[2]*d[2]) / L2
+            (0 < t < 1 && abs(w[1]*d[2] - w[2]*d[1]) <= 1e-9*sqrt(L2)) && push!(ts,t)
+        end
+
+    end
+
+    sort!(ts)
+    inside(p) = in(p,geo,sigdigits=sigdigits) || nearboundary(p,geo,sigdigits)
+    inside(a) || return false
+
+    for k in 1:(length(ts)-1)
+        ts[k+1] - ts[k] > 1e-9 || continue
+        inside(a + d*((ts[k]+ts[k+1])/2)) || return false
+    end
+
+    return true
+
+end
+
+# The polygon of `geo`, moved in longitude by `shift` degrees
+shiftpolygon(geo,shift) = Polygon([p + Point2(shift,0) for p in geo.geometry.shape])
