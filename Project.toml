@@ -1,6 +1,6 @@
 name = "GeoRegions"
 uuid = "b001f823-fa75-4bff-bf55-6610c8f3688a"
-version = "8.1"
+version = "8.2"
 authors = ["natgeo-wong <natgeo.wong@outlook.com>"]
 
 [deps]

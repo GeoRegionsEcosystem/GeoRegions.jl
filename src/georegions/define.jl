@@ -138,6 +138,7 @@ function GeoRegion(
     gpath = geopath(path)
     shape = Point.(lon,lat)
     polygon = Polygon(shape)
+    oID = checkshape ? isgeoshape(lon,lat,path=gpath,returnID=true) : false
     
     if save
 
@@ -145,9 +146,8 @@ function GeoRegion(
 
         isID(ID,path=gpath,throw=false) ? error("$(modulelog()) - The GeoRegion $(ID) has already been defined.  Please use another identifier.") : nothing
 
-        oID = checkshape ? isgeoshape(lon,lat,path=gpath,returnID=true) : false
         if oID !== false
-            error("$(modulelog()) - The GeoRegion $(oID) in $path has the same shape, use it instead.")
+            error("$(modulelog()) - The GeoRegion $(oID) in $gpath has the same shape, use it instead.")
         end
 
         if pID != "GLB"
@@ -158,7 +158,10 @@ function GeoRegion(
             end
         end
 
-        verbose ? (@info "$(modulelog()) - Adding the GeoRegion $(ID) to the list.") : nothing
+        if verbose
+            @info "$(modulelog()) - Adding the GeoRegion $(ID) to the list."
+            flush(stderr)
+        end
         !isdir(gpath) ? mkpath(gpath) : nothing
         open(joinpath(gpath,"$ID.json"), "w") do io
             JSON.json(io,JSONRegion{ST,FT}(
@@ -166,16 +169,25 @@ function GeoRegion(
             ),pretty=4,inline_limit=50)
         end
 
+        return GeoRegion{ST,FT}(
+            ID, pID, name, joinpath(gpath,"$ID.json"), N, S, E, W, rotation,
+            Geometry{FT}(shape, centroid(polygon), polygon)
+        )
+
     else
 
-        gpath = geopath(homedir())
+        if oID !== false
+            @warn "$(modulelog()) - The GeoRegion $(oID) in $gpath has the exact same shape, so we use it instead"
+            flush(stderr)
+            return GeoRegion(oID,path=path)
+        else
+            return GeoRegion{ST,FT}(
+                ID, pID, name, joinpath(gpath,"$ID.json"), N, S, E, W, rotation,
+                Geometry{FT}(shape, centroid(polygon), polygon)
+            )
+        end
 
     end
-
-    return GeoRegion{ST,FT}(
-        ID, pID, name, joinpath(gpath,"$ID.json"), N, S, E, W, rotation,
-        Geometry{FT}(shape, centroid(polygon), polygon)
-    )
 
 end
 

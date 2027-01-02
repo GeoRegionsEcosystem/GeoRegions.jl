@@ -47,21 +47,21 @@ We can pass the arguments `derotate` and `rotation` to the `coordinates()` funct
 
 ```@example derotate
 rlon1,rlat1 = coordinates(geo,derotate=true) ./ 1e3
-rlon2,rlat2 = coordinates(geo,derotate=true,rotation=0) ./ 1e3
+rlon2,rlat2 = coordinates(geo,derotate=true,rotation=45) ./ 1e3
 rlon3,rlat3 = coordinates(geo,derotate=true,rotation=-30) ./ 1e3
-rlon4,rlat4 = coordinates(geo,derotate=true,rotation=geo.θ) ./ 1e3
+rlon4,rlat4 = coordinates(geo,derotate=true,rotation=-45) ./ 1e3
 nothing
 ```
 
 ## Derotation of Longitude/Latitude Coordinates
 
-Similarly, we can also derotate a given set of coordinates around the centroid of the GeoRegion, based on our estimate in `geo.θ` as to how much the GeoRegion was originally rotated.
+Similarly, we can also rotate a given set of coordinates around the centroid of the GeoRegion. Only the `rotation` argument is used for this (the default is 0, i.e. no rotation).
 
 ```@example derotate
 rclon1,rclat1 = derotatecoordinates(clon,clat,geo) ./ 1e3
-rclon2,rclat2 = derotatecoordinates(clon,clat,geo,rotation=0) ./ 1e3
+rclon2,rclat2 = derotatecoordinates(clon,clat,geo,rotation=45) ./ 1e3
 rclon3,rclat3 = derotatecoordinates(clon,clat,geo,rotation=-30) ./ 1e3
-rclon4,rclat4 = derotatecoordinates(clon,clat,geo,rotation=geo.θ) ./ 1e3
+rclon4,rclat4 = derotatecoordinates(clon,clat,geo,rotation=-45) ./ 1e3
 nothing
 ```
 

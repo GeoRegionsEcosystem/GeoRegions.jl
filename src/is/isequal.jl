@@ -17,7 +17,7 @@ Returns
 =======
 - `tf` : A `true`/`false` boolean.
 """
-==(geo1 :: GeoRegion, geo2 :: GeoRegion) = isequal(geo1,geo2)
+ ==(geo1 :: GeoRegion, geo2 :: GeoRegion) =  isequal(geo1,geo2)
 !==(geo1 :: GeoRegion, geo2 :: GeoRegion) = !isequal(geo1,geo2)
 
 """
@@ -49,14 +49,11 @@ function isequal(
     geo2 :: GeoRegion;
     verbose :: Bool = false
 )
- 
-    tf = on(geo1,geo2,verbose=verbose)
 
-    if (geo1.ID !== geo2.ID) || (geo1.pID !== geo2.pID) || (geo1.θ !== geo2.θ)
-
-        tf = false
+    if !on(geo1,geo2,verbose=verbose) || (geo1.ID !== geo2.ID) || (geo1.pID !== geo2.pID)
+        return false
+    else
+        return true
     end
-
-    return tf
 
 end

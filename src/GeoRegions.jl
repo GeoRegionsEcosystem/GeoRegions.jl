@@ -37,8 +37,7 @@ Abstract supertype for geographical regions. All `AbstractGeoRegion` types conta
 * `S` - A `Float` Type, contains the southernmost latitude bound.
 * `E` - A `Float` Type, contains the easternmost longitude bound.
 * `W` - A `Float` Type, contains the westernmost longitude bound.
-* `θ` - A `Float` Type, the rotation projection for the data in the GeoRegion
-* `geometry` - A `Geometry` or `Vector{Geometry}` Type
+* `geometry` - A `Geometry` or `Vector{Geometry}` Type.
 """
 abstract type AbstractGeoRegion end
 
@@ -51,7 +50,6 @@ All `AbstractJSONRegion` types contain the following fields:
 * `ID` - A `String` Type, the identifier for the GeoRegion.
 * `pID` - A `String` Type, the identifier for the parent GeoRegion.
 * `name` - A `String` Type, the full name of the GeoRegion.
-* `rotation` - A `Real` Type, the rotation projection for the data in the GeoRegion.
 * `geometry` - A `JSONGeometry` or `Vector{JSONGeometry}` Type.
 """
 abstract type AbstractJSONRegion end

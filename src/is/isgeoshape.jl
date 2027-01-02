@@ -80,7 +80,7 @@ function isgeoshape(
 
     gpath = geopath(path)
 
-    geo = GeoRegion(lon,lat)
+    geo = GeoRegion(lon,lat,checkshape=false)
     IDvec,gpaths = listall(gpath,verbose)
     for igeo in eachindex(IDvec)
         tgeo = readgeoregion(joinpath(gpaths[igeo],"$(IDvec[igeo]).json"),verbose=verbose)

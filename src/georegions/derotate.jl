@@ -16,7 +16,7 @@ Arguments
 
 Keyword Arguments
 =================
-- `rotation` : Angle (in degrees) of rotation for the final "derotated" coordinates about the GeoRegion centroid and projected into the X-Y cartesian coordinate system (in meters). A positive value relative to `geo.θ` will turn the final values about the centroid in the anti-clockwise direction. Default is 0.
+- `rotation` : Angle (in degrees) of rotation for the final "derotated" coordinates about the GeoRegion centroid and projected into the X-Y cartesian coordinate system (in meters). A positive value will turn the final values about the centroid in the anti-clockwise direction. Default is 0.
 
 Returns
 =======
@@ -60,7 +60,7 @@ Arguments
 
 Keyword Arguments
 =================
-- `rotation` : Angle (in degrees) of rotation for the final "derotated" coordinates about the GeoRegion centroid and projected into the X-Y cartesian coordinate system (in meters). A positive value relative to `geo.θ` will turn the final values about the centroid in the anti-clockwise direction. Default is 0.
+- `rotation` : Angle (in degrees) of rotation for the final "derotated" coordinates about the GeoRegion centroid and projected into the X-Y cartesian coordinate system (in meters). A positive value will turn the final values about the centroid in the anti-clockwise direction. Default is 0.
 """
 function derotatecoordinates!(
     lon :: Vector{<:Real},
@@ -95,7 +95,7 @@ Arguments
 
 Keyword Arguments
 =================
-- `rotation` : Angle (in degrees) of rotation for the final "derotated" coordinates about the GeoRegion centroid and projected into the X-Y cartesian coordinate system (in meters). A positive value relative to `geo.θ` will turn the final values about the centroid in the anti-clockwise direction. Default is 0.
+- `rotation` : Angle (in degrees) of rotation for the final "derotated" coordinates about the GeoRegion centroid and projected into the X-Y cartesian coordinate system (in meters). A positive value will turn the final values about the centroid in the anti-clockwise direction. Default is 0.
 
 Returns
 =======
@@ -138,7 +138,7 @@ Arguments
 
 Keyword Arguments
 =================
-- `rotation` : Angle (in degrees) of rotation for the final "derotated" point about the GeoRegion centroid and projected into the X-Y cartesian coordinate system (in meters). A positive value relative to `geo.θ` will turn the final values about the centroid in the anti-clockwise direction. Default is 0.
+- `rotation` : Angle (in degrees) of rotation for the final "derotated" point about the GeoRegion centroid and projected into the X-Y cartesian coordinate system (in meters). A positive value will turn the final values about the centroid in the anti-clockwise direction. Default is 0.
 
 Returns
 =======
@@ -154,7 +154,7 @@ function derotatepoint(
 
     Xc,Yc = geo.geometry.centroid
     ir = haversine((lon,lat),(Xc,Yc))
-    iθ = atand(lat-Yc,lon-Xc) - (geo.θ - rotation)
+    iθ = atand(lat-Yc,lon-Xc) + rotation
 
     return ir * cosd(iθ), ir * sind(iθ)
 
@@ -164,7 +164,7 @@ end
     derotatepoint(
         pnt :: Point2{<:Real},
         geo :: GeoRegion;
-        rotation :: Real = geo.θ
+        rotation :: Real = 0
     ) -> X :: Real, Y :: Real
 
 Derotate a coordinate point given by (lon,lat), around the centroid of the GeoRegion `geo`, and return its X and Y cartesian positions in meters.
@@ -176,7 +176,7 @@ Arguments
 
 Keyword Arguments
 =================
-- `rotation` : Angle (in degrees) of rotation for the final "derotated" point about the GeoRegion centroid and projected into the X-Y cartesian coordinate system (in meters). A positive value relative to `geo.θ` will turn the final values about the centroid in the anti-clockwise direction. Default is 0.
+- `rotation` : Angle (in degrees) of rotation for the final "derotated" point about the GeoRegion centroid and projected into the X-Y cartesian coordinate system (in meters). A positive value will turn the final values about the centroid in the anti-clockwise direction. Default is 0.
 
 Returns
 =======
@@ -191,7 +191,7 @@ function derotatepoint(
 
     Xc,Yc = geo.geometry.centroid
     ir = haversine((pnt[1],pnt[2]),(Xc,Yc))
-    iθ = atand(pnt[2]-Yc,pnt[1]-Xc) - (geo.θ - rotation)
+    iθ = atand(pnt[2]-Yc,pnt[1]-Xc) + rotation
 
     return ir * cosd(iθ),ir * sind(iθ)
 

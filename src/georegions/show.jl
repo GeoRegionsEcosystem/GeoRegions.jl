@@ -6,7 +6,6 @@ function show(io::IO, geo::GeoRegion)
 		"    Parent ID    (pID) : ", geo.pID, 	'\n',
 		"    Name        (name) : ", geo.name, '\n',
 		"    Bounds   (N,S,E,W) : ", geo.N, ", ", geo.S, ", ", geo.E, ", ", geo.W, '\n',
-		"    Rotation       (θ) : ", geo.θ, 	'\n',
 		"    File Path   (path) : ", geo.path, '\n',
 		"    Centroid (geometry.centroid) : ", geo.geometry.centroid, '\n',
 		"    Shape       (geometry.shape) : ", typeof(shape), "($(length(shape)))", '\n',
